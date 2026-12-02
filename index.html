@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      color: #1f2937;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    header {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin-bottom: 5px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f9fafb;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #2563eb;
+      border-bottom: 3px solid #2563eb;
+      background: #ffffff;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 20px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row .form-group {
+      flex: 1;
+    }
+
+    button.btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-success {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #ffffff;
+      margin-top: 15px;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* Summary Cards */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .card small {
+      display: block;
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .card strong {
+      font-size: 1rem;
+    }
+
+    .text-green { color: #059669; }
+    .text-red { color: #dc2626; }
+    .text-blue { color: #2563eb; }
+
+    /* Expense History List */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 20px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      list-style: none;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #ffffff;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-desc {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .item-date {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-amount {
+      font-weight: 700;
+      color: #dc2626;
+    }
+
+    .del-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Saved Trackers */
+    .saved-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #f9fafb;
+    }
+
+    .saved-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .saved-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .saved-stats {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    .saved-items {
+      font-size: 0.85rem;
+      border-top: 1px dashed #d1d5db;
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    .saved-items div {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Expense Tracker</h1>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('current')">Current Tracker</button>
+    <button class="tab-btn" onclick="switchTab('saved')">Saved History (<span id="savedCount">0</span>)</button>
+  </div>
+
+  <!-- Tab 1: Current Tracker -->
+  <div id="current" class="tab-content active">
+    <!-- Budget Input Section -->
+    <div id="budgetSetup">
+      <div class="form-group">
+        <label for="trackerName">Tracker Name (Optional)</label>
+        <input type="text" id="trackerName" placeholder="e.g. Monthly Budget, Hyderabad Trip" />
+      </div>
+      <div class="form-group">
+        <label for="budgetInput">Set Budget (₹)</label>
+        <input type="number" id="budgetInput" placeholder="Enter total budget" min="1" />
+      </div>
+      <button class="btn btn-primary" onclick="setBudget()">Set Budget</button>
+    </div>
+
+    <!-- Active Tracker Section -->
+    <div id="trackerSection" style="display: none;">
+      <div class="section-title" style="margin-top: 0;">
+        <span id="displayTitle">My Budget</span>
+        <small style="color: #6b7280; font-weight: 400;" id="displayDate"></small>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary">
+        <div class="card">
+          <small>Budget</small>
+          <strong class="text-blue" id="totalBudget">₹0</strong>
+        </div>
+        <div class="card">
+          <small>Spent</small>
+          <strong class="text-red" id="totalSpent">₹0</strong>
+        </div>
+        <div class="card">
+          <small>Remaining</small>
+          <strong class="text-green" id="remainingBalance">₹0</strong>
+        </div>
+      </div>
+
+      <!-- Add Expense Inputs -->
+      <div class="row">
+        <div class="form-group">
+          <label for="expenseAmount">Amount (₹)</label>
+          <input type="number" id="expenseAmount" placeholder="0" min="1" />
+        </div>
+        <div class="form-group" style="flex: 1.6;">
+          <label for="expenseDesc">Description</label>
+          <input type="text" id="expenseDesc" placeholder="e.g. Petrol, Groceries" />
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="addExpense()">+ Add Expense</button>
+
+      <!-- Live History -->
+      <div class="section-title">Expense History</div>
+      <ul class="history-list" id="expenseList"></ul>
+
+      <!-- Save & Reset Button -->
+      <button class="btn btn-danger" onclick="saveAndReset()">Save & Start New Tracker</button>
+    </div>
+  </div>
+
+  <!-- Tab 2: Saved Trackers History -->
+  <div id="saved" class="tab-content">
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<script>
+  // Load data from localStorage
+  let currentTracker = JSON.parse(localStorage.getItem('currentTracker')) || null;
+  let savedTrackers = JSON.parse(localStorage.getItem('savedTrackers')) || [];
+
+  function saveToStorage() {
+    localStorage.setItem('currentTracker', JSON.stringify(currentTracker));
+    localStorage.setItem('savedTrackers', JSON.stringify(savedTrackers));
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    event.target.classList.add('active');
+    if (tabId === 'saved') renderSavedTrackers();
+  }
+
+  function setBudget() {
+    const budgetVal = parseFloat(document.getElementById('budgetInput').value);
+    const nameVal = document.getElementById('trackerName').value.trim() || 'Expense Tracker';
+
+    if (!budgetVal || budgetVal <= 0) {
+      alert('Please enter a valid budget amount.');
+      return;
+    }
+
+    currentTracker = {
+      id: Date.now(),
+      name: nameVal,
+      budget: budgetVal,
+      createdAt: new Date().toLocaleDateString('en-IN'),
+      expenses: []
+    };
+
+    saveToStorage();
+    renderCurrentTracker();
+  }
+
+  function addExpense() {
+    const amount = parseFloat(document.getElementById('expenseAmount').value);
+    const desc = document.getElementById('expenseDesc').value.trim();
+
+    if (!amount || amount <= 0 || !desc) {
+      alert('Please enter both amount and description.');
+      return;
+    }
+
+    currentTracker.expenses.unshift({
+      id: Date.now(),
+      amount: amount,
+      desc: desc,
+      date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    });
+
+    document.getElementById('expenseAmount').value = '';
+    document.getElementById('expenseDesc').value = '';
+
+    saveToStorage();
+    renderCurrentTracker();
+  }
+
+  function deleteExpense(id) {
+    currentTracker.expenses = currentTracker.expenses.filter(item => item.id !== id);
+    saveToStorage();
+    renderCurrentTracker();
+  }
+
+  function saveAndReset() {
+    if (!confirm('Save this tracker to history and start a fresh one?')) return;
+
+    const totalSpent = currentTracker.expenses.reduce((sum, item) => sum + item.amount, 0);
+    savedTrackers.unshift({
+      ...currentTracker,
+      totalSpent: totalSpent,
+      remaining: currentTracker.budget - totalSpent,
+      closedAt: new Date().toLocaleDateString('en-IN')
+    });
+
+    currentTracker = null;
+    document.getElementById('budgetInput').value = '';
+    document.getElementById('trackerName').value = '';
+
+    saveToStorage();
+    renderCurrentTracker();
+    renderSavedTrackers();
+  }
+
+  function deleteSavedTracker(id) {
+    if (!confirm('Delete this saved record permanently?')) return;
+    savedTrackers = savedTrackers.filter(t => t.id !== id);
+    saveToStorage();
+    renderSavedTrackers();
+  }
+
+  function renderCurrentTracker() {
+    document.getElementById('savedCount').innerText = savedTrackers.length;
+
+    if (!currentTracker) {
+      document.getElementById('budgetSetup').style.display = 'block';
+      document.getElementById('trackerSection').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('budgetSetup').style.display = 'none';
+    document.getElementById('trackerSection').style.display = 'block';
+
+    document.getElementById('displayTitle').innerText = currentTracker.name;
+    document.getElementById('displayDate').innerText = currentTracker.createdAt;
+
+    const spent = currentTracker.expenses.reduce((sum, item) => sum + item.amount, 0);
+    const remaining = currentTracker.budget - spent;
+
+    document.getElementById('totalBudget').innerText = `₹${currentTracker.budget.toLocaleString('en-IN')}`;
+    document.getElementById('totalSpent').innerText = `₹${spent.toLocaleString('en-IN')}`;
+
+    const remEl = document.getElementById('remainingBalance');
+    remEl.innerText = `₹${remaining.toLocaleString('en-IN')}`;
+    remEl.className = remaining < 0 ? 'text-red' : 'text-green';
+
+    const listEl = document.getElementById('expenseList');
+    if (currentTracker.expenses.length === 0) {
+      listEl.innerHTML = '<li class="empty-msg">No expenses added yet.</li>';
+      return;
+    }
+
+    listEl.innerHTML = currentTracker.expenses.map(item => `
+      <li class="history-item">
+        <div class="item-info">
+          <span class="item-desc">${item.desc}</span>
+          <span class="item-date">${item.date}</span>
+        </div>
+        <div class="item-right">
+          <span class="item-amount">-₹${item.amount.toLocaleString('en-IN')}</span>
+          <button class="del-btn" onclick="deleteExpense(${item.id})">✕</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderSavedTrackers() {
+    document.getElementById('savedCount').innerText = savedTrackers.length;
+    const container = document.getElementById('savedList');
+
+    if (savedTrackers.length === 0) {
+      container.innerHTML = '<div class="empty-msg">No saved trackers yet.</div>';
+      return;
+    }
+
+    container.innerHTML = savedTrackers.map(t => `
+      <div class="saved-card">
+        <div class="saved-header">
+          <span class="saved-title">${t.name}</span>
+          <button class="del-btn" onclick="deleteSavedTracker(${t.id})">Delete</button>
+        </div>
+        <div class="saved-stats">
+          Date: ${t.createdAt} - ${t.closedAt} <br/>
+          Budget: <b>₹${t.budget.toLocaleString('en-IN')}</b> | 
+          Spent: <b class="text-red">₹${t.totalSpent.toLocaleString('en-IN')}</b> | 
+          Left: <b class="${t.remaining < 0 ? 'text-red' : 'text-green'}">₹${t.remaining.toLocaleString('en-IN')}</b>
+        </div>
+        <div class="saved-items">
+          ${t.expenses.length === 0 ? '<small>No expenses recorded</small>' : t.expenses.map(e => `
+            <div>
+              <span>${e.desc}</span>
+              <span>₹${e.amount.toLocaleString('en-IN')}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Initial render
+  renderCurrentTracker();
+</script>
+
+</body>
+</html>
